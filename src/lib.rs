@@ -20,7 +20,7 @@
 //! ## Initial surface (v0)
 //!
 //! `inquiry`, `grant`, `artifact`, `plan` (+ `plan_patch`), `receipt` / `run`,
-//! `answer`, `capability`. Everything else (`control`, identity mesh,
+//! `answer`, `capability`, and `control`. Everything else (identity mesh,
 //! strategy/tournament, promotion, ontology) is deferred until a consumer
 //! exists. `operator.v0` lives in `spine-rules`, not here.
 
@@ -38,6 +38,8 @@ pub const CONTRACTS: &[&str] = &[
     v0::receipt::RUN_SCHEMA,
     v0::answer::SCHEMA,
     v0::capability::SCHEMA,
+    v0::control::SCHEMA,
+    v0::control::HANDOFF_SCHEMA,
 ];
 
 #[cfg(test)]

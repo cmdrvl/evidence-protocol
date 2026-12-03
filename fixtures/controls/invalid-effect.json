@@ -1,0 +1,14 @@
+{
+  "schema": "control.v0",
+  "view": "brief",
+  "run_id": "blake3:0000000000000000000000000000000000000000000000000000000000000000",
+  "state": "clean",
+  "verdict": "ORIENTED",
+  "boundary": {"enforcement": "unknown", "twin_mode": "unknown", "attestation_mode": "unknown", "local_reads": "unknown", "violations": []},
+  "answer": {},
+  "coverage": {},
+  "unknowns": [],
+  "budget": {"consumed": {}, "remaining": {}},
+  "next_actions": [{"action_id": "a", "effect_class": "untyped", "reason": "", "closes_unknowns": [], "authority_delta": [], "cost_bound": {}, "invocation": {"bin": "brew", "argv": []}, "command": "brew"}],
+  "refs": {}
+}

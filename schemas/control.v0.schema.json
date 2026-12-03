@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/cmdrvl/evidence-protocol/schemas/control.v0.schema.json",
+  "title": "control.v0",
+  "oneOf": [{"$ref": "#/$defs/control"}, {"$ref": "#/$defs/handoff"}],
+  "$defs": {
+    "hash": {"type": "string", "pattern": "^blake3:[0-9a-f]{64}$"},
+    "strings": {"type": "array", "items": {"type": "string"}},
+    "counts": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+    "boundary": {
+      "type": "object", "additionalProperties": false,
+      "required": ["enforcement", "twin_mode", "attestation_mode", "local_reads", "violations"],
+      "properties": {
+        "enforcement": {"type": "string"}, "twin_mode": {"type": "string"},
+        "attestation_mode": {"type": "string"}, "local_reads": {"type": "string"},
+        "violations": {"$ref": "#/$defs/strings"}
+      }
+    },
+    "unknown": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "message", "can_change_answer"],
+      "properties": {"id": {"type": "string"}, "message": {"type": "string"}, "can_change_answer": {"type": "boolean"}}
+    },
+    "action": {
+      "type": "object", "additionalProperties": false,
+      "required": ["action_id", "effect_class", "reason", "closes_unknowns", "authority_delta", "cost_bound", "invocation", "command"],
+      "properties": {
+        "action_id": {"type": "string"},
+        "effect_class": {"enum": ["pure_read", "twin_exec", "broker_exec", "local_write", "external_io", "irreversible_promote"]},
+        "reason": {"type": "string"},
+        "closes_unknowns": {"$ref": "#/$defs/strings"},
+        "authority_delta": {"$ref": "#/$defs/strings"},
+        "cost_bound": {"$ref": "#/$defs/counts"},
+        "invocation": {
+          "type": "object", "additionalProperties": false, "required": ["bin", "argv"],
+          "properties": {"bin": {"type": "string"}, "argv": {"$ref": "#/$defs/strings"}}
+        },
+        "command": {"type": "string"}
+      }
+    },
+    "delta": {
+      "type": "object", "additionalProperties": false,
+      "required": ["prev_ref", "resolved", "new_regressions", "coverage_delta", "budget_delta"],
+      "properties": {
+        "prev_ref": {"$ref": "#/$defs/hash"},
+        "resolved": {"$ref": "#/$defs/strings"},
+        "new_regressions": {"type": "array", "items": {"$ref": "#/$defs/unknown"}},
+        "coverage_delta": {"type": "object", "additionalProperties": {"type": ["string", "null"]}},
+        "budget_delta": {"type": "object", "additionalProperties": {"type": "integer"}}
+      }
+    },
+    "control": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema", "view", "run_id", "state", "verdict", "boundary", "answer", "coverage", "unknowns", "budget", "next_actions", "refs"],
+      "properties": {
+        "schema": {"const": "control.v0"},
+        "view": {"enum": ["brief", "delta", "frontier", "full"]},
+        "run_id": {"$ref": "#/$defs/hash"},
+        "state": {"enum": ["clean", "negative", "refused"]},
+        "verdict": {"type": "string"},
+        "boundary": {"$ref": "#/$defs/boundary"},
+        "answer": {"type": "object"},
+        "coverage": {"type": "object", "additionalProperties": {"type": "string"}},
+        "unknowns": {"type": "array", "items": {"$ref": "#/$defs/unknown"}},
+        "budget": {
+          "type": "object", "additionalProperties": false, "required": ["consumed", "remaining"],
+          "properties": {"consumed": {"$ref": "#/$defs/counts"}, "remaining": {"$ref": "#/$defs/counts"}}
+        },
+        "delta": {"$ref": "#/$defs/delta"},
+        "next_actions": {"type": "array", "items": {"$ref": "#/$defs/action"}},
+        "refs": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "inquiry": {"$ref": "#/$defs/hash"}, "plan": {"$ref": "#/$defs/hash"},
+            "ledger": {"$ref": "#/$defs/hash"}, "handoff": {"$ref": "#/$defs/hash"},
+            "frontier_cursor": {"type": "integer", "minimum": 0}
+          }
+        }
+      }
+    },
+    "handoff": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema", "control", "inputs", "previous"],
+      "properties": {
+        "schema": {"const": "handoff.v0"},
+        "control": {"$ref": "#/$defs/control"},
+        "inputs": {"type": "object", "additionalProperties": {"$ref": "#/$defs/hash"}},
+        "previous": {"oneOf": [{"$ref": "#/$defs/hash"}, {"type": "null"}]}
+      }
+    }
+  }
+}

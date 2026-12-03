@@ -44,11 +44,12 @@ must resolve to a type re-exported from this crate.
 | `receipt.v0` / `run.v0` | what actually happened, on four independent axes |
 | `answer.v0` | what is justified, with a coverage certificate and typed unknowns |
 | `capability.v0` | what one registered evidence channel can prove, and how independent it is |
+| `control.v0` / `handoff.v0` | the current verdict, boundary, remaining unknowns, and resumable state |
 
 `operator.v0` is **not** here; it belongs to
 [`spine-rules`](https://github.com/cmdrvl/spine-rules).
 
-Deferred until a consumer exists: `control.v0`, identity edge and mesh,
+Deferred until a consumer exists: identity edge and mesh,
 strategy and tournament, promotion, ontology contracts. See `CONTRIBUTING.md`
 for the rule.
 

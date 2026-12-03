@@ -1,5 +1,23 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "allOf": [
+    {
+      "if": {
+        "required": ["source_policy"],
+        "properties": {"source_policy": {"required": ["classes_allowed"], "properties": {"classes_allowed": {"contains": {"const": "local_artifact"}}}}}
+      },
+      "then": {
+        "properties": {
+          "source_policy": {"properties": {"classes_allowed": {"const": ["local_artifact"]}}},
+          "question": {"properties": {"subject": {"pattern": "^artifact://blake3/[0-9a-f]{64}$"}}},
+          "requested_authority": {"properties": {
+            "connectors": {"const": [{"provider": "local_artifact", "operations": ["read_local_artifact_metadata"]}]},
+            "mutations": {"maxItems": 0}
+          }}
+        }
+      }
+    }
+  ],
   "additionalProperties": false,
   "properties": {
     "budget": {
@@ -12,6 +30,7 @@
           "items": {
             "enum": [
               "evidence_missing",
+              "local_evidence_unavailable",
               "human_judgment_required",
               "key_family_uncovered"
             ],
@@ -181,7 +200,8 @@
           "items": {
             "enum": [
               "external_anchor_api",
-              "landed_public"
+              "landed_public",
+              "local_artifact"
             ],
             "type": "string"
           },

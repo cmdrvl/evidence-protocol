@@ -1,0 +1,14 @@
+{
+  "schema": "control.v0",
+  "view": "brief",
+  "run_id": "blake3:0000000000000000000000000000000000000000000000000000000000000000",
+  "state": "clean",
+  "verdict": "ORIENTED",
+  "boundary": {"enforcement": "unknown", "twin_mode": "unknown", "attestation_mode": "unknown", "local_reads": "unknown", "violations": []},
+  "answer": {"available": ["shape"]},
+  "coverage": {"shape": "available"},
+  "unknowns": [{"id": "missing:rvl", "message": "rvl missing from PATH", "can_change_answer": true}],
+  "budget": {"consumed": {}, "remaining": {}},
+  "next_actions": [{"action_id": "install:rvl", "effect_class": "external_io", "reason": "Required for tabular diff", "closes_unknowns": ["missing:rvl"], "authority_delta": [], "cost_bound": {}, "invocation": {"bin": "brew", "argv": ["install", "cmdrvl/tap/rvl"]}, "command": "brew install cmdrvl/tap/rvl"}],
+  "refs": {}
+}

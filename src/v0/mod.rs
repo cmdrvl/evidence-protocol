@@ -10,6 +10,7 @@
 pub mod answer;
 pub mod artifact;
 pub mod capability;
+pub mod control;
 pub mod grant;
 pub mod inquiry;
 pub mod plan;

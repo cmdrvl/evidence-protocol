@@ -21,6 +21,21 @@ fn hand_issued_grant_round_trips_through_schema_and_canonical_json() {
 }
 
 #[test]
+fn local_artifact_inquiry_allows_metadata_only() {
+    let schema = parse_json(INQUIRY_SCHEMA);
+    let mut inquiry = parse_json(VALID_INQUIRY);
+    inquiry["source_policy"]["classes_allowed"] = json!(["local_artifact"]);
+    inquiry["question"]["subject"] = json!(format!("artifact://blake3/{}", "a".repeat(64)));
+    inquiry["completion"]["acceptable_unknowns"] = json!(["local_evidence_unavailable"]);
+    inquiry["requested_authority"]["connectors"] =
+        json!([{"provider":"local_artifact","operations":["read_local_artifact_metadata"]}]);
+    inquiry["requested_authority"]["mutations"] = json!([]);
+    assert_schema_valid_and_typed_roundtrip::<Inquiry>(&schema, &inquiry);
+    inquiry["requested_authority"]["mutations"] = json!(["registry_promotion:instrument_identity"]);
+    assert_schema_invalid_value(&schema, &inquiry);
+}
+
+#[test]
 fn inquiry_subject_can_change_to_another_structurally_valid_table_ref() {
     let schema = parse_json(INQUIRY_SCHEMA);
     let mut inquiry = parse_json(VALID_INQUIRY);
