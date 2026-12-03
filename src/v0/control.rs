@@ -121,6 +121,8 @@ pub struct Invocation {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Refs {
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub artifacts: BTreeMap<String, Blake3Hash>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub inquiry: Option<Blake3Hash>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

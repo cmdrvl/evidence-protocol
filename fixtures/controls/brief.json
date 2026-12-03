@@ -10,5 +10,5 @@
   "unknowns": [{"id": "missing:rvl", "message": "rvl missing from PATH", "can_change_answer": true}],
   "budget": {"consumed": {}, "remaining": {}},
   "next_actions": [{"action_id": "install:rvl", "effect_class": "external_io", "reason": "Required for tabular diff", "closes_unknowns": ["missing:rvl"], "authority_delta": [], "cost_bound": {}, "invocation": {"bin": "brew", "argv": ["install", "cmdrvl/tap/rvl"]}, "command": "brew install cmdrvl/tap/rvl"}],
-  "refs": {}
+  "refs": {"artifacts": {"example": "blake3:0000000000000000000000000000000000000000000000000000000000000000"}}
 }

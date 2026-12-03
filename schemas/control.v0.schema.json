@@ -71,6 +71,7 @@
         "refs": {
           "type": "object", "additionalProperties": false,
           "properties": {
+            "artifacts": {"type": "object", "additionalProperties": {"$ref": "#/$defs/hash"}},
             "inquiry": {"$ref": "#/$defs/hash"}, "plan": {"$ref": "#/$defs/hash"},
             "ledger": {"$ref": "#/$defs/hash"}, "handoff": {"$ref": "#/$defs/hash"},
             "frontier_cursor": {"type": "integer", "minimum": 0}
