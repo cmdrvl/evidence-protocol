@@ -75,3 +75,7 @@ assert!(CONTRACTS.contains(&v0::inquiry::SCHEMA));
 ## License
 
 MIT.
+
+---
+
+*Part of the open-source [CMD+RVL](https://cmdrvl.com) verification spine ([interactive CLI demos](https://cmdrvl.com/tools/) · [hosted MCP servers](https://cmdrvl.com/mcp-servers/) · [x402 Evidence Pack API](https://cmdrvl.com/x402/)).*
