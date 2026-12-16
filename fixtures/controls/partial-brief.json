@@ -1,0 +1,14 @@
+{
+  "schema": "control.v0",
+  "view": "brief",
+  "run_id": "blake3:0000000000000000000000000000000000000000000000000000000000000000",
+  "state": "partial",
+  "verdict": "PARTIAL",
+  "boundary": {"enforcement": "enforced", "twin_mode": "replay", "attestation_mode": "verified", "local_reads": "pinned", "violations": []},
+  "answer": {"available": ["shape"]},
+  "coverage": {"shape": "complete_positive", "rvl": "incomplete_evidence"},
+  "unknowns": [{"id": "missing:rvl", "message": "One declared unit remains unresolved.", "can_change_answer": true}],
+  "budget": {"consumed": {}, "remaining": {}},
+  "next_actions": [],
+  "refs": {}
+}

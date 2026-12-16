@@ -50,6 +50,9 @@ pub enum State {
     Clean,
     Negative,
     Refused,
+    /// Admissible execution results exist and at least one unit remains unresolved.
+    /// This is neither a clean result, a negative finding, nor a refusal.
+    Partial,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

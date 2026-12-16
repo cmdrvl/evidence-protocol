@@ -56,7 +56,10 @@
         "schema": {"const": "control.v0"},
         "view": {"enum": ["brief", "delta", "frontier", "full"]},
         "run_id": {"$ref": "#/$defs/hash"},
-        "state": {"enum": ["clean", "negative", "refused"]},
+        "state": {
+          "description": "partial means admissible execution results exist and at least one unit remains unresolved; it is neither clean, negative, nor refused.",
+          "enum": ["clean", "negative", "refused", "partial"]
+        },
         "verdict": {"type": "string"},
         "boundary": {"$ref": "#/$defs/boundary"},
         "answer": {"type": "object"},
