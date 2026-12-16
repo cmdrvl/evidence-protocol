@@ -67,6 +67,9 @@ pub struct PlanRefs {
     pub inquiry_hash: Blake3Hash,
     pub policy_hash: Blake3Hash,
     pub registry_snapshot_hash: Blake3Hash,
+    /// Hash of the workload declaration from which this plan was compiled.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub workload_hash: Option<Blake3Hash>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

@@ -7,10 +7,15 @@ const FORCED_ESTABLISHED: &[u8] =
     include_bytes!("../fixtures/answers/nport_forced_established.v0.json");
 const UNRESOLVED_INDETERMINATE: &[u8] =
     include_bytes!("../fixtures/answers/nport_unresolved_indeterminate.v0.json");
+const ANSWER_WITH_KIND: &[u8] = include_bytes!("../fixtures/answers/with-kind.v0.json");
 const INVALID_COVERAGE_TOTAL: &[u8] =
     include_bytes!("../fixtures/answers/invalid-coverage-total.v0.json");
 
-const VALID_ANSWERS: &[&[u8]] = &[FORCED_ESTABLISHED, UNRESOLVED_INDETERMINATE];
+const VALID_ANSWERS: &[&[u8]] = &[
+    FORCED_ESTABLISHED,
+    UNRESOLVED_INDETERMINATE,
+    ANSWER_WITH_KIND,
+];
 
 #[test]
 fn answer_fixtures_round_trip_through_schema_and_canonical_json() {
@@ -30,6 +35,57 @@ fn forced_established_answer_carries_closure_refs_and_stable_hash() {
     assert_eq!(fixture_hash, typed_hash);
     assert!(typed_value["closure_refs"]["closure_root_hash"].is_string());
     assert_eq!(typed_value["answers"][0]["answer_class"], "forced");
+}
+
+#[test]
+fn answer_kind_fixture_round_trips_and_identifies_the_declared_output_kind() {
+    let answer: Answer = serde_json::from_slice(ANSWER_WITH_KIND).expect("valid answer");
+
+    assert_eq!(
+        answer.kind.as_deref(),
+        Some("time_series_safe_instrument_key")
+    );
+}
+
+#[test]
+fn answer_schema_and_type_reject_a_non_string_optional_kind() {
+    let mut instance = parse_json(FORCED_ESTABLISHED);
+    instance["kind"] = Value::Number(7.into());
+
+    let schema = parse_json(ANSWER_SCHEMA);
+    let validator = jsonschema::validator_for(&schema).expect("schema compiles");
+    assert!(
+        !validator.is_valid(&instance),
+        "non-string answer kind unexpectedly passed schema validation"
+    );
+    assert!(serde_json::from_value::<Answer>(instance).is_err());
+}
+
+#[test]
+fn absent_kind_keeps_existing_answer_canonical_bytes_and_hashes() {
+    let fixtures = [
+        (
+            FORCED_ESTABLISHED,
+            "6bb41a269b1964473a1efe30d21e09e6dac0ea995436acb19ffcd56b6135ab12",
+        ),
+        (
+            UNRESOLVED_INDETERMINATE,
+            "15508f1e7d2bbeba1882e90f5c0b3a23e8d816ca9246077b7839712d126101d2",
+        ),
+    ];
+
+    for (fixture, expected_hash) in fixtures {
+        let original = parse_json(fixture);
+        let before = canonical_bytes(&original);
+        let answer: Answer = serde_json::from_value(original.clone()).expect("valid answer");
+        assert!(answer.kind.is_none());
+        let round_tripped = serde_json::to_value(answer).expect("answer serializes");
+        assert!(round_tripped.get("kind").is_none());
+        let after = canonical_bytes(&round_tripped);
+
+        assert_eq!(before, after);
+        assert_eq!(blake3::hash(&after).to_hex().as_str(), expected_hash);
+    }
 }
 
 #[test]

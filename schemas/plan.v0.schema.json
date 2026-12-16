@@ -393,6 +393,10 @@
         },
         "registry_snapshot_hash": {
           "$ref": "#/$defs/blake3"
+        },
+        "workload_hash": {
+          "$ref": "#/$defs/blake3",
+          "description": "BLAKE3 hash of the workload declaration from which this plan was compiled."
         }
       },
       "required": [

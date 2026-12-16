@@ -13,6 +13,8 @@ const VALID_ARTIFACT: &[u8] = include_bytes!("../fixtures/artifacts/warehouse_re
 const INVALID_ARTIFACT: &[u8] =
     include_bytes!("../fixtures/artifacts/invalid-artifact-hash.v0.json");
 const VALID_PLAN: &[u8] = include_bytes!("../fixtures/plans/nport_scope_plan.v0.json");
+const PLAN_WITH_WORKLOAD_HASH: &[u8] =
+    include_bytes!("../fixtures/plans/with-workload-hash.v0.json");
 const INVALID_SQL_PLAN: &[u8] = include_bytes!("../fixtures/plans/invalid-sql-key.v0.json");
 const VALID_PLAN_PATCH: &[u8] =
     include_bytes!("../fixtures/plan_patches/add-openfigi-anchor.v0.json");
@@ -35,6 +37,48 @@ fn artifact_schema_rejects_non_blake3_artifact_ids() {
 #[test]
 fn nport_scope_plan_round_trips_through_schema_and_canonical_json() {
     round_trip::<Plan>(PLAN_SCHEMA, VALID_PLAN);
+}
+
+#[test]
+fn workload_hash_plan_round_trips_through_schema_and_canonical_json() {
+    round_trip::<Plan>(PLAN_SCHEMA, PLAN_WITH_WORKLOAD_HASH);
+
+    let plan: Plan = serde_json::from_slice(PLAN_WITH_WORKLOAD_HASH).expect("valid plan");
+    assert_eq!(
+        plan.refs.workload_hash.as_ref().map(|hash| hash.as_str()),
+        Some("blake3:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb")
+    );
+}
+
+#[test]
+fn plan_schema_and_type_reject_malformed_optional_workload_hash() {
+    let mut instance = parse_json(VALID_PLAN);
+    instance["refs"]["workload_hash"] = Value::String("blake3:not-a-hash".to_string());
+
+    let schema = parse_json(PLAN_SCHEMA);
+    let validator = jsonschema::validator_for(&schema).expect("schema compiles");
+    assert!(
+        !validator.is_valid(&instance),
+        "malformed workload hash unexpectedly passed schema validation"
+    );
+    assert!(serde_json::from_value::<Plan>(instance).is_err());
+}
+
+#[test]
+fn absent_workload_hash_keeps_existing_plan_canonical_bytes_and_hash() {
+    let original = parse_json(VALID_PLAN);
+    let before = canonical_bytes(&original);
+    let plan: Plan = serde_json::from_value(original.clone()).expect("valid plan");
+    assert!(plan.refs.workload_hash.is_none());
+    let round_tripped = serde_json::to_value(plan).expect("plan serializes");
+    assert!(round_tripped["refs"].get("workload_hash").is_none());
+    let after = canonical_bytes(&round_tripped);
+
+    assert_eq!(before, after);
+    assert_eq!(
+        blake3::hash(&after).to_hex().to_string(),
+        "438b5310b1e54150085d3cb8c3cd75f6c83cead3a8a089358d9286468b9902da"
+    );
 }
 
 #[test]

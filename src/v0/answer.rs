@@ -29,6 +29,10 @@ pub struct Answer {
     pub closure_refs: AnswerClosureRefs,
     pub coverage: CoverageCertificate,
     pub human_review: HumanReviewSummary,
+    /// Declared output kind from `inquiry.v0`; it identifies the answer's
+    /// domain meaning, independently of each item's epistemic class.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kind: Option<String>,
     pub policy_mappings: Vec<PolicyMapping>,
     pub schema: AnswerSchema,
     pub source_summary: SourceSummary,

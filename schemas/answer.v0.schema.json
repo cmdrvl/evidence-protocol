@@ -84,6 +84,12 @@
       ],
       "type": "object"
     },
+    "kind": {
+      "description": "Declared output kind from inquiry.v0. It identifies the answer's domain meaning, independently of each item's epistemic class.",
+      "minLength": 1,
+      "pattern": "^[a-z][a-z0-9._-]*(?::[a-z][a-z0-9._-]*)*$",
+      "type": "string"
+    },
     "policy_mappings": {
       "items": {
         "$ref": "#/$defs/policyMapping"
