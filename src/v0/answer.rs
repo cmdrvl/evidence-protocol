@@ -72,9 +72,29 @@ pub enum AnswerClass {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+/// Run-level spend total and optional attribution details.
+///
+/// The optional fields provide process, uncertainty, and replay context. They
+/// are not guaranteed to add up to `consumed`; consumers must treat each as a
+/// separate report rather than infer an arithmetic identity.
 pub struct BudgetSummary {
     pub consumed: Budget,
+    /// Spend attributed to earlier process instances handling this run.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub earlier_processes: Option<Budget>,
+    /// Number of prior node results reused without charging their spend again.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub nodes_replayed: Option<u64>,
     pub remaining: Budget,
+    /// Budget dimensions represented by replayed work that was not charged again.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub replayed_not_respent: Option<Budget>,
+    /// Spend attributed to the process producing this answer.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub this_process: Option<Budget>,
+    /// Budget dimensions whose completion or spend state is uncertain after interruption.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub uncertain: Option<Budget>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

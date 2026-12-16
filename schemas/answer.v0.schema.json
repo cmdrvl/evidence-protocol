@@ -20,8 +20,29 @@
         "consumed": {
           "$ref": "#/$defs/budget"
         },
+        "earlier_processes": {
+          "$ref": "#/$defs/budget",
+          "description": "Spend attributed to earlier process instances handling this run."
+        },
+        "nodes_replayed": {
+          "description": "Number of prior node results reused without charging their spend again.",
+          "minimum": 0,
+          "type": "integer"
+        },
         "remaining": {
           "$ref": "#/$defs/budget"
+        },
+        "replayed_not_respent": {
+          "$ref": "#/$defs/budget",
+          "description": "Budget dimensions represented by replayed work that was not charged again."
+        },
+        "this_process": {
+          "$ref": "#/$defs/budget",
+          "description": "Spend attributed to the process producing this answer."
+        },
+        "uncertain": {
+          "$ref": "#/$defs/budget",
+          "description": "Budget dimensions whose completion or spend state is uncertain after interruption."
         }
       },
       "required": [

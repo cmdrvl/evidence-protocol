@@ -8,6 +8,8 @@ const FORCED_ESTABLISHED: &[u8] =
 const UNRESOLVED_INDETERMINATE: &[u8] =
     include_bytes!("../fixtures/answers/nport_unresolved_indeterminate.v0.json");
 const ANSWER_WITH_KIND: &[u8] = include_bytes!("../fixtures/answers/with-kind.v0.json");
+const ANSWER_WITH_SPEND_BREAKDOWN: &[u8] =
+    include_bytes!("../fixtures/answers/with-spend-breakdown.v0.json");
 const INVALID_COVERAGE_TOTAL: &[u8] =
     include_bytes!("../fixtures/answers/invalid-coverage-total.v0.json");
 
@@ -15,6 +17,7 @@ const VALID_ANSWERS: &[&[u8]] = &[
     FORCED_ESTABLISHED,
     UNRESOLVED_INDETERMINATE,
     ANSWER_WITH_KIND,
+    ANSWER_WITH_SPEND_BREAKDOWN,
 ];
 
 #[test]
@@ -62,7 +65,76 @@ fn answer_schema_and_type_reject_a_non_string_optional_kind() {
 }
 
 #[test]
-fn absent_kind_keeps_existing_answer_canonical_bytes_and_hashes() {
+fn spend_breakdown_fixture_round_trips_with_each_optional_value() {
+    let answer: Answer = serde_json::from_slice(ANSWER_WITH_SPEND_BREAKDOWN)
+        .expect("valid answer with spend breakdown");
+    let serialized = serde_json::to_value(&answer).expect("answer serializes");
+
+    assert_eq!(
+        answer
+            .budget
+            .this_process
+            .as_ref()
+            .map(|budget| budget.bytes),
+        Some(240)
+    );
+    assert_eq!(
+        answer
+            .budget
+            .earlier_processes
+            .as_ref()
+            .map(|budget| budget.bytes),
+        Some(120)
+    );
+    assert_eq!(
+        answer.budget.uncertain.as_ref().map(|budget| budget.bytes),
+        Some(10)
+    );
+    assert_eq!(
+        answer
+            .budget
+            .replayed_not_respent
+            .as_ref()
+            .map(|budget| budget.bytes),
+        Some(80)
+    );
+    assert_eq!(answer.budget.nodes_replayed, Some(2));
+    assert_eq!(serialized["budget"]["consumed"]["bytes"], 1000);
+}
+
+#[test]
+fn spend_breakdown_rejects_negative_counts() {
+    let mut negative_budget_count = parse_json(ANSWER_WITH_SPEND_BREAKDOWN);
+    negative_budget_count["budget"]["this_process"]["bytes"] = Value::Number((-1).into());
+    assert_answer_schema_and_type_reject(negative_budget_count);
+
+    let mut negative_replay_count = parse_json(ANSWER_WITH_SPEND_BREAKDOWN);
+    negative_replay_count["budget"]["nodes_replayed"] = Value::Number((-1).into());
+    assert_answer_schema_and_type_reject(negative_replay_count);
+}
+
+#[test]
+fn spend_breakdown_rejects_floating_point_counts() {
+    let mut floating_budget_count = parse_json(ANSWER_WITH_SPEND_BREAKDOWN);
+    floating_budget_count["budget"]["earlier_processes"]["cost_units"] =
+        Value::Number(serde_json::Number::from_f64(1.5).expect("finite float"));
+    assert_answer_schema_and_type_reject(floating_budget_count);
+
+    let mut floating_replay_count = parse_json(ANSWER_WITH_SPEND_BREAKDOWN);
+    floating_replay_count["budget"]["nodes_replayed"] =
+        Value::Number(serde_json::Number::from_f64(1.5).expect("finite float"));
+    assert_answer_schema_and_type_reject(floating_replay_count);
+}
+
+#[test]
+fn spend_breakdown_rejects_unknown_nested_budget_fields() {
+    let mut instance = parse_json(ANSWER_WITH_SPEND_BREAKDOWN);
+    instance["budget"]["uncertain"]["unexpected"] = Value::Bool(true);
+    assert_answer_schema_and_type_reject(instance);
+}
+
+#[test]
+fn absent_spend_breakdown_keeps_existing_answer_canonical_bytes_and_hashes() {
     let fixtures = [
         (
             FORCED_ESTABLISHED,
@@ -72,15 +144,32 @@ fn absent_kind_keeps_existing_answer_canonical_bytes_and_hashes() {
             UNRESOLVED_INDETERMINATE,
             "15508f1e7d2bbeba1882e90f5c0b3a23e8d816ca9246077b7839712d126101d2",
         ),
+        (
+            ANSWER_WITH_KIND,
+            "c4fd9cfe68136c760ec9ce83a65836a429d8002dbb38570ff08736b0339e8695",
+        ),
     ];
 
     for (fixture, expected_hash) in fixtures {
         let original = parse_json(fixture);
         let before = canonical_bytes(&original);
         let answer: Answer = serde_json::from_value(original.clone()).expect("valid answer");
-        assert!(answer.kind.is_none());
+        assert!(answer.budget.earlier_processes.is_none());
+        assert!(answer.budget.nodes_replayed.is_none());
+        assert!(answer.budget.replayed_not_respent.is_none());
+        assert!(answer.budget.this_process.is_none());
+        assert!(answer.budget.uncertain.is_none());
         let round_tripped = serde_json::to_value(answer).expect("answer serializes");
-        assert!(round_tripped.get("kind").is_none());
+        assert_eq!(round_tripped.get("kind"), original.get("kind"));
+        for optional_field in [
+            "earlier_processes",
+            "nodes_replayed",
+            "replayed_not_respent",
+            "this_process",
+            "uncertain",
+        ] {
+            assert!(round_tripped["budget"].get(optional_field).is_none());
+        }
         let after = canonical_bytes(&round_tripped);
 
         assert_eq!(before, after);
@@ -152,6 +241,16 @@ fn assert_schema_valid(schema: &Value, instance: &Value) {
     let validator = jsonschema::validator_for(schema).expect("schema compiles");
     let errors = validator.iter_errors(instance).into_errors();
     assert!(errors.is_empty(), "{errors}");
+}
+
+fn assert_answer_schema_and_type_reject(instance: Value) {
+    let schema = parse_json(ANSWER_SCHEMA);
+    let validator = jsonschema::validator_for(&schema).expect("schema compiles");
+    assert!(
+        !validator.is_valid(&instance),
+        "invalid spend breakdown unexpectedly passed schema validation"
+    );
+    assert!(serde_json::from_value::<Answer>(instance).is_err());
 }
 
 fn parse_json(bytes: &[u8]) -> Value {
